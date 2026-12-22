@@ -52,7 +52,7 @@ export function Dashboard() {
           <span className="eyebrow">
             {dashboard ? `Reporting timezone: ${dashboard.period.timezone}` : 'CRM overview'}
           </span>
-          <h2>Good morning, Jordan <span className="wave">✦</span></h2>
+          <h2>Good morning, Gokul <span className="wave">✦</span></h2>
           <p>Here’s what’s happening with your team today.</p>
         </div>
         <button
