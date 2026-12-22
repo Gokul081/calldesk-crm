@@ -1,3 +1,5 @@
+import { apiUrl } from './apiUrl'
+
 class CallHistoryApiError extends Error {
   constructor(message, status = 0) {
     super(message)
@@ -42,9 +44,9 @@ export function getCallHistory(filters = {}, { signal } = {}) {
   if (filters.start_date) params.set('start_date', filters.start_date)
   if (filters.end_date) params.set('end_date', filters.end_date)
   const query = params.toString()
-  return requestJson(`/api/calls/${query ? `?${query}` : ''}`, { signal })
+  return requestJson(apiUrl(`/api/calls/${query ? `?${query}` : ''}`), { signal })
 }
 
 export function getCallDetails(callId) {
-  return requestJson(`/api/calls/${callId}/`)
+  return requestJson(apiUrl(`/api/calls/${callId}/`))
 }

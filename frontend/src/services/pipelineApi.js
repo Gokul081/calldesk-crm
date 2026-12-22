@@ -1,3 +1,5 @@
+import { apiUrl } from './apiUrl'
+
 class PipelineApiError extends Error {
   constructor(message, { fieldErrors = {}, status = 0 } = {}) {
     super(message)
@@ -48,11 +50,11 @@ async function requestJson(url, options = {}) {
 }
 
 export function getPipelines() {
-  return requestJson('/api/pipelines/')
+  return requestJson(apiUrl('/api/pipelines/'))
 }
 
 export function createPipeline(pipelineData) {
-  return requestJson('/api/pipelines/', {
+  return requestJson(apiUrl('/api/pipelines/'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(pipelineData),
@@ -60,7 +62,7 @@ export function createPipeline(pipelineData) {
 }
 
 export function updatePipeline(pipelineId, pipelineData) {
-  return requestJson(`/api/pipelines/${pipelineId}/`, {
+  return requestJson(apiUrl(`/api/pipelines/${pipelineId}/`), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(pipelineData),
@@ -68,5 +70,5 @@ export function updatePipeline(pipelineId, pipelineData) {
 }
 
 export function deletePipeline(pipelineId) {
-  return requestJson(`/api/pipelines/${pipelineId}/`, { method: 'DELETE' })
+  return requestJson(apiUrl(`/api/pipelines/${pipelineId}/`), { method: 'DELETE' })
 }

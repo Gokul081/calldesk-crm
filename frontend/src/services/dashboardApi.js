@@ -1,3 +1,5 @@
+import { apiUrl } from './apiUrl'
+
 class DashboardApiError extends Error {
   constructor(message, status = 0) {
     super(message)
@@ -9,7 +11,7 @@ class DashboardApiError extends Error {
 export async function getDashboardStats({ signal } = {}) {
   let response
   try {
-    response = await fetch('/api/dashboard/stats/', { signal })
+    response = await fetch(apiUrl('/api/dashboard/stats/'), { signal })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new DashboardApiError(

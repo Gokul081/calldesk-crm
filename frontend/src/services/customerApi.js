@@ -1,3 +1,5 @@
+import { apiUrl } from './apiUrl'
+
 class CustomerApiError extends Error {
   constructor(message, { fieldErrors = {}, status = 0 } = {}) {
     super(message)
@@ -60,20 +62,20 @@ export function getCustomers(search = '', { signal } = {}) {
   const query = search.trim()
   if (query) params.set('search', query)
   const suffix = params.size ? `?${params.toString()}` : ''
-  return requestJson(`/api/customers/${suffix}`, { signal })
+  return requestJson(apiUrl(`/api/customers/${suffix}`), { signal })
 }
 
 export function getCustomer(customerId) {
-  return requestJson(`/api/customers/${customerId}/`)
+  return requestJson(apiUrl(`/api/customers/${customerId}/`))
 }
 
 export async function getActivePipelines() {
-  const pipelines = await requestJson('/api/pipelines/')
+  const pipelines = await requestJson(apiUrl('/api/pipelines/'))
   return pipelines.filter((pipeline) => pipeline.is_active)
 }
 
 export function createCustomer(customerData) {
-  return requestJson('/api/customers/', {
+  return requestJson(apiUrl('/api/customers/'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(customerData),
@@ -81,7 +83,7 @@ export function createCustomer(customerData) {
 }
 
 export function updateCustomer(customerId, customerData) {
-  return requestJson(`/api/customers/${customerId}/`, {
+  return requestJson(apiUrl(`/api/customers/${customerId}/`), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(customerData),

@@ -1,7 +1,9 @@
+import { apiUrl } from './apiUrl'
+
 export async function identifyCustomerByPhone(phoneNumber) {
   let response
   try {
-    response = await fetch('/api/calls/identify/', {
+    response = await fetch(apiUrl('/api/calls/identify/'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone_number: phoneNumber }),
