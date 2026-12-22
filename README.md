@@ -8,6 +8,24 @@ Service teams need to identify a caller quickly and see the customer context rel
 
 The objective of CallDesk CRM is to identify a caller by phone number, connect customers with one or more business pipelines, record identification calls, and present that information through a simple CRM interface.
 
+## Prerequisites
+
+- **Git** to clone the repository.
+- **Python** to install and run the Django backend.
+- **Node.js and npm** to install and run the React frontend.
+- **PostgreSQL** for application data, with `psql` available from CMD.
+- **Visual Studio Code** (optional) for editing and debugging the project.
+
+Check that the command-line tools are available in CMD:
+
+```cmd
+git --version
+python --version
+node --version
+npm --version
+psql --version
+```
+
 ## Features
 
 - Register, search, view, and edit customers.
@@ -60,89 +78,115 @@ The Django backend is divided into `customers`, `pipelines`, `calls`, and `dashb
 
 The React frontend uses React Router for page navigation. Shared layout components wrap the pages, and API requests are kept in `src/services/`. The Vite development server proxies relative `/api` requests to Django. Incoming-call identification is shared by manual entry and the development simulator; the global popup displays the result.
 
-## Backend setup
+## Clone the repository
 
-Use a local PostgreSQL instance and create a database and user for the project. From the project root, create and activate a virtual environment, then install the backend dependencies:
+Open **Command Prompt (CMD)** and clone the repository:
 
-```powershell
+```cmd
+git clone https://github.com/Gokul081/calldesk-crm.git
+cd calldesk-crm
+```
+
+## PostgreSQL setup
+
+Start the PostgreSQL service, then connect to the default `postgres` database using your own PostgreSQL username. `psql` prompts for your password; enter your own local credential there. No database password is stored in this README.
+
+```cmd
+psql -U your_postgres_username -h localhost -p 5432 -d postgres
+```
+
+At the `psql` prompt, create `calldesk_db` only if it does not already exist:
+
+```sql
+SELECT 'CREATE DATABASE calldesk_db'
+WHERE NOT EXISTS (
+    SELECT FROM pg_database WHERE datname = 'calldesk_db'
+)
+\gexec
+```
+
+You can list databases with `\l` and exit `psql` with `\q`. If your PostgreSQL account cannot create databases, connect with a local account that has permission, or ask your database administrator to create the database. Use an account with access to `calldesk_db` for the Django `DB_USER` setting.
+
+## Backend setup (Windows CMD)
+
+From the cloned repository root, create and activate a virtual environment, then install the backend requirements:
+
+```cmd
 cd backend
-py -m venv venv
-.\venv\Scripts\Activate.ps1
+python -m venv venv
+venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
 
-The backend reads configuration from process environment variables. It does **not** load a `.env` file automatically. For local PowerShell development, set a fresh Django secret for the current terminal session and enable local development settings:
+The backend reads variables from the current process environment and does **not** load a `.env` file automatically. Generate a fresh local Django key and set the development configuration in this same CMD terminal:
 
-```powershell
-$env:DJANGO_SECRET_KEY = (& python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
-$env:DEBUG = "True"
-$env:ALLOWED_HOSTS = "localhost,127.0.0.1"
+```cmd
+for /f "delims=" %i in ('python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"') do set "DJANGO_SECRET_KEY=%i"
+set "DEBUG=True"
+set "ALLOWED_HOSTS=localhost,127.0.0.1"
 ```
 
-Set the PostgreSQL variables to match your local database. Values below are placeholders; use your existing local database credentials:
+Set the PostgreSQL connection variables in that same terminal. Replace the username and password placeholders with your **own local PostgreSQL credentials**; do not paste real credentials into the README or commit them:
 
-```powershell
-$env:DB_NAME = "<your-local-database-name>"
-$env:DB_USER = "<your-local-postgresql-user>"
-$env:DB_PASSWORD = "<your-local-postgresql-password>"
-$env:DB_HOST = "localhost"
-$env:DB_PORT = "5432"
+```cmd
+set "DB_NAME=calldesk_db"
+set "DB_USER=your_postgres_username"
+set "DB_PASSWORD=your_local_postgresql_password"
+set "DB_HOST=localhost"
+set "DB_PORT=5432"
 ```
 
-`DJANGO_SECRET_KEY` is required. `DEBUG` defaults to `False` and should only be set to `True` for local development. `ALLOWED_HOSTS` accepts a comma-separated list and defaults to `localhost,127.0.0.1`. PostgreSQL settings retain their existing defaults for the database name, user, host, and port; set these variables when your local database differs. Set `DB_PASSWORD` when required by your PostgreSQL server. Do not commit secrets or local environment files.
+These environment variables must remain configured in the same CMD terminal used to run Django, including migrations, checks, and the development server. `DJANGO_SECRET_KEY` is required. The locally generated key is held in the terminal environment and is not written into source code. `DEBUG=True` is for local development only. `ALLOWED_HOSTS` is a comma-separated list.
 
-Apply migrations and check the backend:
+Apply database migrations and run Django's system check:
 
-```powershell
+```cmd
 python manage.py migrate
 python manage.py check
 ```
 
-## Frontend setup
+Start the backend in this terminal:
 
-Open a second terminal from the project root:
+```cmd
+python manage.py runserver
+```
 
-```powershell
-cd frontend
+By default, Django serves the development backend on `127.0.0.1:8000`.
+
+## Frontend setup (separate CMD terminal)
+
+Open a **second CMD window** in the directory that contains the cloned `calldesk-crm` folder, then enter `frontend`. If CMD is already at the repository root, use `cd frontend` instead.
+
+```cmd
+cd calldesk-crm\frontend
 npm install
-```
-
-The Vite development proxy sends `/api` requests to `http://127.0.0.1:8000` by default. To use a different local backend origin, set the optional variable before starting Vite:
-
-```powershell
-$env:VITE_BACKEND_URL = "<your-local-backend-origin>"
-```
-
-## Run the application
-
-Start Django from the `backend` directory after setting the environment variables:
-
-```powershell
-python manage.py runserver 127.0.0.1:8000
-```
-
-Start Vite from the `frontend` directory in the second terminal:
-
-```powershell
 npm run dev
 ```
 
-Open the local address printed by Vite in the terminal. The frontend uses the Vite proxy to reach Django at `/api` during development.
+Open the local frontend address printed by Vite. During development, Vite proxies relative `/api` requests to Django, which defaults to `http://127.0.0.1:8000`. If Django uses another local port, set `VITE_BACKEND_URL` in this frontend CMD terminal before running `npm run dev`, for example `set "VITE_BACKEND_URL=http://127.0.0.1:8001"`.
 
 ## Tests and frontend checks
 
-With PostgreSQL configured and its credentials available in the environment, run all backend tests from `backend`:
+Run backend tests from `backend` in the CMD terminal where the Django and PostgreSQL variables are set:
 
-```powershell
+```cmd
 python manage.py test
 ```
 
-Run frontend checks from `frontend`:
+Run frontend lint and production build from `frontend`:
 
-```powershell
+```cmd
 npm run lint
 npm run build
 ```
+
+## Troubleshooting
+
+- **PostgreSQL connection failure:** Confirm the PostgreSQL service is running. Test the same username, host, port, and database with `psql -U your_postgres_username -h localhost -p 5432 -d calldesk_db`. Check that the database exists and that your user can connect to it. Re-enter the `DB_*` variables in the CMD terminal running Django.
+- **Missing `DJANGO_SECRET_KEY`:** Generate and set it again with the `for /f` command in the Backend setup section. Run Django from that same CMD terminal; a different terminal does not inherit these variables.
+- **`npm` is not recognized:** Install Node.js with npm, close and reopen CMD so its `PATH` refreshes, then check `node --version` and `npm --version`.
+- **Port already in use:** For a Django port conflict, start Django with `python manage.py runserver 8001` and set `VITE_BACKEND_URL` to `http://127.0.0.1:8001` in the frontend terminal before starting Vite. If Vite's default port is busy, Vite normally prints another available local address; use the address it prints.
+- **Frontend cannot reach the backend:** Confirm Django is running and that its port matches the Vite proxy target. Restart Vite after changing `VITE_BACKEND_URL`. Keep the `/api` path in frontend requests; the development proxy forwards it to Django.
 
 ## API overview
 
@@ -161,6 +205,7 @@ npm run build
 
 - The simulator only generates a development test event. Real phone detection, provider webhooks, and WebSocket updates are not implemented.
 - API authentication and access control have not been implemented. Do not expose this application or real customer data publicly until an access-control policy is added.
+- Public deployment is not currently recommended. Access control and production deployment configuration must be addressed before exposing the application to public traffic.
 - The call-history, customer, and pipeline list APIs do not currently paginate results.
 - The dashboard shows current customer pipeline associations with recent calls; the database does not store a historical snapshot of pipeline membership at call time.
 - The Vite proxy is for local development. A deployed frontend and backend need an appropriately configured same-origin reverse proxy or equivalent API routing.
